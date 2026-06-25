@@ -1,61 +1,24 @@
-import { Pool } from "pg";
+type Todo = {
+  id: number;
+  title: string;
+  completed: boolean;
+};
 
-const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+const initialTodos: Todo[] = [
+  { id: 1, title: "Next.js の仕組みを理解する", completed: false },
+  { id: 2, title: "TypeScript の型を学ぶ", completed: true },
+  { id: 3, title: "Vercel にデプロイしてみる", completed: true },
+];
 
-async function addTodo(formData: FormData) {
-  "use server";
-  const title = formData.get("title") as string;
-  if (title?.trim()) {
-    await pool.query("INSERT INTO todos (title) VALUES ($1)", [title.trim()]);
-  }
-  const { revalidatePath } = await import("next/cache");
-  revalidatePath("/");
-}
-
-async function toggleTodo(formData: FormData) {
-  "use server";
-  const id = formData.get("id") as string;
-  await pool.query("UPDATE todos SET completed = NOT completed WHERE id = $1", [id]);
-  const { revalidatePath } = await import("next/cache");
-  revalidatePath("/");
-}
-
-async function deleteTodo(formData: FormData) {
-  "use server";
-  const id = formData.get("id") as string;
-  await pool.query("DELETE FROM todos WHERE id = $1", [id]);
-  const { revalidatePath } = await import("next/cache");
-  revalidatePath("/");
-}
-
-export default async function Home() {
-  const { rows: todos } = await pool.query(
-    "SELECT * FROM todos ORDER BY created_at DESC"
-  );
-
+export default function Home() {
   return (
     <div>
       <h1 style={{ borderBottom: "2px solid #333", paddingBottom: 8 }}>
         ToDo App <span style={{ fontSize: 14, color: "#888" }}>— Next.js + TypeScript</span>
       </h1>
 
-      <form action={addTodo} style={{ display: "flex", gap: 8, margin: "20px 0" }}>
-        <input
-          name="title"
-          placeholder="新しいタスクを入力..."
-          required
-          style={{ flex: 1, padding: "8px 12px", fontSize: 16, border: "1px solid #ddd", borderRadius: 4 }}
-        />
-        <button
-          type="submit"
-          style={{ padding: "8px 20px", fontSize: 16, background: "#0070f3", color: "#fff", border: "none", borderRadius: 4, cursor: "pointer" }}
-        >
-          追加
-        </button>
-      </form>
-
       <ul style={{ listStyle: "none", padding: 0 }}>
-        {todos.map((todo: { id: number; title: string; completed: boolean }) => (
+        {initialTodos.map((todo) => (
           <li
             key={todo.id}
             style={{
@@ -66,48 +29,37 @@ export default async function Home() {
               borderBottom: "1px solid #eee",
             }}
           >
-            <form action={toggleTodo} style={{ display: "inline" }}>
-              <input type="hidden" name="id" value={todo.id} />
-              <button
-                type="submit"
-                style={{
-                  width: 24, height: 24, borderRadius: "50%", cursor: "pointer",
-                  border: todo.completed ? "none" : "2px solid #ccc",
-                  background: todo.completed ? "#0070f3" : "transparent",
-                  color: "#fff", fontSize: 14,
-                }}
-              >
-                {todo.completed ? "✓" : ""}
-              </button>
-            </form>
-            <span style={{
-              flex: 1,
-              textDecoration: todo.completed ? "line-through" : "none",
-              color: todo.completed ? "#999" : "#333",
-            }}>
+            <span
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                width: 24,
+                height: 24,
+                borderRadius: "50%",
+                border: todo.completed ? "none" : "2px solid #ccc",
+                background: todo.completed ? "#0070f3" : "transparent",
+                color: "#fff",
+                fontSize: 14,
+              }}
+            >
+              {todo.completed ? "✓" : ""}
+            </span>
+            <span
+              style={{
+                flex: 1,
+                textDecoration: todo.completed ? "line-through" : "none",
+                color: todo.completed ? "#999" : "#333",
+              }}
+            >
               {todo.title}
             </span>
-            <form action={deleteTodo} style={{ display: "inline" }}>
-              <input type="hidden" name="id" value={todo.id} />
-              <button
-                type="submit"
-                style={{ background: "none", border: "none", color: "#ff4444", cursor: "pointer", fontSize: 18 }}
-              >
-                x
-              </button>
-            </form>
           </li>
         ))}
       </ul>
 
-      {todos.length === 0 && (
-        <p style={{ textAlign: "center", color: "#999", marginTop: 40 }}>
-          タスクがありません。上のフォームから追加してみましょう！
-        </p>
-      )}
-
       <p style={{ marginTop: 40, fontSize: 12, color: "#aaa" }}>
-        構成: Next.js 15 / TypeScript / PostgreSQL / Docker
+        構成: Next.js 15 / TypeScript / Vercel で自動デプロイ
       </p>
     </div>
   );
