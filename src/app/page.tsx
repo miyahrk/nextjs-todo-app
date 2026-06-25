@@ -14,7 +14,7 @@ export default function Home() {
   return (
     <div>
       <h1 style={{ borderBottom: "2px solid #333", paddingBottom: 8 }}>
-        ToDo App <span style={{ fontSize: 14, color: "#888" }}>— Next.js + TypeScript</span>
+        My First App <span style={{ fontSize: 14, color: "#888" }}>— Next.js + TypeScript</span>
       </h1>
 
       <ul style={{ listStyle: "none", padding: 0 }}>
